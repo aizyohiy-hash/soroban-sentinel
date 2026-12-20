@@ -404,9 +404,21 @@ pub struct KeyDiffArgs {
     /// Later scan report
     #[arg(long, value_name = "SCAN_B.json")]
     pub after: std::path::PathBuf,
-    /// Output format
-    #[arg(long, default_value = "text", value_parser = ["text", "json"])]
+        /// Output format
+    #[arg(
+        long,
+        default_value = "text",
+        value_parser = ["text", "json", "markdown"]
+    )]
     pub format: String,
+
+    /// Return a non-zero exit code when one or more keys were removed
+    #[arg(long = "fail-on-removed")]
+    pub fail_on_removed: bool,
+
+    /// Disable ANSI color codes in text output
+    #[arg(long = "no-color")]
+    pub no_color: bool,
     /// Disable ANSI color codes in text output
     #[arg(long = "no-color")]
     pub no_color: bool,
