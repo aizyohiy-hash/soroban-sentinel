@@ -64,9 +64,7 @@ async fn validate_discovery_rpc(args: &InitArgs) -> Result<(), String> {
         "mainnet" => "Public Global Stellar Network ; September 2015",
         "futurenet" => "Test SDF Future Network ; October 2022",
         "local" => "Standalone Network ; February 2017",
-        other => {
-            return Err(format!("Unsupported network: {other}"));
-        }
+        other => return Err(format!("Unsupported network: {other}")),
     };
 
     if network.passphrase != expected_passphrase {
@@ -84,11 +82,7 @@ async fn validate_discovery_rpc(args: &InitArgs) -> Result<(), String> {
     Ok(())
 }
 
-pub fn run_init(args: InitArgs) -> i32 {
-    run_init_inner(args)
-}
-
-fn run_init_inner(mut args: InitArgs) -> i32 {
+pub async fn run_init(mut args: InitArgs) -> i32 {
     if args.output.exists() && !args.force {
         eprintln!(
             "Error: output '{}' already exists; pass --force to replace it",
@@ -134,18 +128,7 @@ fn run_init_inner(mut args: InitArgs) -> i32 {
     }
 
     if args.discover {
-        let runtime = match tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-        {
-            Ok(runtime) => runtime,
-            Err(error) => {
-                eprintln!("Error: could not initialize async runtime: {error}");
-                return EXIT_INVALID_ARGS;
-            }
-        };
-
-        if let Err(error) = runtime.block_on(validate_discovery_rpc(&args)) {
+        if let Err(error) = validate_discovery_rpc(&args).await {
             eprintln!("Error: {error}");
             return EXIT_INVALID_ARGS;
         }
